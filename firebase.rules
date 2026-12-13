@@ -2,9 +2,13 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /movies/{movieId} {
+      // Public read access is intentional — this is a public movie shelf
       allow read: if true;
+
+      // Only the verified admin (email_verified == true) may write
       allow create, update, delete: if request.auth != null
-        && request.auth.token.email == 'himanshurao07861@gmail.com';
+        && request.auth.token.email == 'himanshurao07861@gmail.com'
+        && request.auth.token.email_verified == true;
     }
   }
 }

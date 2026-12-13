@@ -1,4 +1,36 @@
+import { Suspense, lazy } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar'; import Footer from './components/Footer';
-import Home from './pages/Home'; import Movies from './pages/Movies'; import MovieDetails from './pages/MovieDetails'; import Favorites from './pages/Favorites'; import About from './pages/About'; import Admin from './pages/Admin'; import Login from './pages/Login';
-export default function App(){return <><Navbar/><main><Routes><Route path="/" element={<Home/>}/><Route path="/movies" element={<Movies/>}/><Route path="/movies/:id" element={<MovieDetails/>}/><Route path="/favorites" element={<Favorites/>}/><Route path="/about" element={<About/>}/><Route path="/login" element={<Login/>}/><Route path="/admin" element={<Admin/>}/></Routes></main><Footer/></>}
+import { ErrorBoundary } from './components/ErrorBoundary';
+
+const Home = lazy(() => import('./pages/Home'));
+const Movies = lazy(() => import('./pages/Movies'));
+const MovieDetails = lazy(() => import('./pages/MovieDetails'));
+const Favorites = lazy(() => import('./pages/Favorites'));
+const About = lazy(() => import('./pages/About'));
+const Admin = lazy(() => import('./pages/Admin'));
+const Login = lazy(() => import('./pages/Login'));
+
+const Loading = () => <div className="empty page"><h2>Loading…</h2></div>;
+
+export default function App(){
+  return (
+    <ErrorBoundary>
+      <Navbar/>
+      <main>
+        <Suspense fallback={<Loading/>}>
+          <Routes>
+            <Route path="/" element={<Home/>}/>
+            <Route path="/movies" element={<Movies/>}/>
+            <Route path="/movies/:id" element={<MovieDetails/>}/>
+            <Route path="/favorites" element={<Favorites/>}/>
+            <Route path="/about" element={<About/>}/>
+            <Route path="/login" element={<Login/>}/>
+            <Route path="/admin" element={<Admin/>}/>
+          </Routes>
+        </Suspense>
+      </main>
+      <Footer/>
+    </ErrorBoundary>
+  );
+}
