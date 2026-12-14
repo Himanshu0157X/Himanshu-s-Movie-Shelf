@@ -1,5 +1,63 @@
 {
-  "updatedAt": "2026-09-23T12:37:32.580Z",
-  "count": 0,
-  "movies": []
+  "updatedAt": "2026-12-13T15:42:01.164Z",
+  "count": 1,
+  "movies": [
+    {
+      "id": "SeiI03wpOcAleqDP2Nw1",
+      "tags": [
+        "Space Exploration",
+        "Time Dilation",
+        "Black Holes",
+        "Love",
+        "Humanity",
+        "Sacrifice",
+        "Survival",
+        "Relativity",
+        "Space-Time"
+      ],
+      "backdrop": "https://image.tmdb.org/t/p/original/xJHokMbljvjADYdit5fK5VQsXEG.jpg",
+      "genres": [
+        "Science Fiction",
+        "Adventure",
+        "Drama",
+        "Mystery"
+      ],
+      "title": "Interstellar",
+      "whoShouldWatch": [
+        "Sci-Fi Lovers",
+        "Space Enthusiasts",
+        "Philosophy Lovers",
+        "Christopher Nolan Fans",
+        "Deep Thinkers",
+        "Astronomy Enthusiasts"
+      ],
+      "tagline": "",
+      "runtime": 169,
+      "addedAt": "2026-12-13",
+      "trailerUrl": "https://www.youtube.com/watch?v=zSWdZVtXT7E",
+      "ratings": {
+        "story": 8.7,
+        "rewatchability": 8.7,
+        "emotion": 8.7,
+        "cinematography": 8.7,
+        "characters": 8.7
+      },
+      "whyIRecommend": "I recommend Interstellar because it beautifully connects the complexity of science with the simplicity of human emotions. It makes you think about the universe while reminding you how precious our time with loved ones really is. The combination of mind-bending concepts, unforgettable cinematography, and an emotionally powerful story makes it one of the most extraordinary cinematic experiences ever created. It's a film you don't just watch; you experience it.",
+      "director": "\tChristopher Nolan",
+      "featured": true,
+      "favorite": true,
+      "year": 2014,
+      "poster": "https://image.tmdb.org/t/p/original/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
+      "moods": [
+        "Thought-provoking",
+        "Emotional",
+        "Philosophical",
+        "Mysterious",
+        "Epic",
+        "Melancholic"
+      ],
+      "myTake": "Interstellar is not just a movie about travelling through space; it's an emotional journey that makes you question time, love, existence, and humanity's place in the universe. Its breathtaking visuals, scientific concepts, Hans Zimmer's extraordinary soundtrack, and deeply moving storytelling create an experience that stays with you long after the credits roll. Every rewatch reveals something new, and some moments make you feel incredibly small in the vastness of the cosmos.",
+      "rating": 8.7
+    }
+  ]
 }
