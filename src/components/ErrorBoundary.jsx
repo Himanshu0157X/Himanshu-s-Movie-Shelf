@@ -1,6 +1,8 @@
 import { Component } from 'react';
 import { RefreshCw } from 'lucide-react';
 
+const isDev = import.meta.env.DEV;
+
 export class ErrorBoundary extends Component {
   constructor(props) {
     super(props);
@@ -28,13 +30,15 @@ export class ErrorBoundary extends Component {
           <p className="intro">
             We hit a snag loading this page. It might be a temporary glitch or a bug we need to fix.
           </p>
-          <details style={{ marginTop: '24px', color: '#aaa5a0', fontSize: '13px', maxWidth: '600px' }}>
-            <summary style={{ cursor: 'pointer', marginBottom: '8px' }}>Error details</summary>
-            <pre style={{ overflow: 'auto', background: '#151519', padding: '16px', borderRadius: '4px', textAlign: 'left' }}>
-              {this.state.error?.toString()}
-              {this.state.error?.stack && `\n\n${this.state.error.stack}`}
-            </pre>
-          </details>
+          {isDev && (
+            <details style={{ marginTop: '24px', color: '#aaa5a0', fontSize: '13px', maxWidth: '600px' }}>
+              <summary style={{ cursor: 'pointer', marginBottom: '8px' }}>Error details (dev only)</summary>
+              <pre style={{ overflow: 'auto', background: '#151519', padding: '16px', borderRadius: '4px', textAlign: 'left' }}>
+                {this.state.error?.toString()}
+                {this.state.error?.stack && `\n\n${this.state.error.stack}`}
+              </pre>
+            </details>
+          )}
           <button className="primary" onClick={this.handleReload}>
             <RefreshCw size={17} /> Reload Page
           </button>

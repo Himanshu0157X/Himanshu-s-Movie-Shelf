@@ -8,7 +8,70 @@ service cloud.firestore {
       // Only the verified admin (email_verified == true) may write
       allow create, update, delete: if request.auth != null
         && request.auth.token.email == 'himanshurao07861@gmail.com'
-        && request.auth.token.email_verified == true;
+        && request.auth.token.email_verified == true
+        && isValidMovieData();
+
+      function isValidMovieData() {
+        let data = request.resource.data;
+        return data.keys().hasAll([
+          'title', 'year', 'director', 'runtime', 'rating',
+          'poster', 'backdrop', 'trailerUrl',
+          'genres', 'moods', 'tags', 'whoShouldWatch',
+          'ratings', 'favorite', 'featured', 'addedAt'
+        ])
+        && isString(data.title, 1, 200)
+        && isInt(data.year, 1888, 2100)
+        && isString(data.director, 1, 100)
+        && isInt(data.runtime, 0, 600)
+        && isNumber(data.rating, 0, 10)
+        && isHttpsUrl(data.poster)
+        && isHttpsUrl(data.backdrop)
+        && isHttpsUrl(data.trailerUrl)
+        && isStringArray(data.genres, 1, 20)
+        && isStringArray(data.moods, 0, 20)
+        && isStringArray(data.tags, 0, 20)
+        && isStringArray(data.whoShouldWatch, 0, 20)
+        && isValidRatings(data.ratings)
+        && isBool(data.favorite)
+        && isBool(data.featured)
+        && isString(data.addedAt, 10, 10); // YYYY-MM-DD
+      }
+
+      function isString(val, minLen, maxLen) {
+        return val is string && val.length >= minLen && val.length <= maxLen;
+      }
+
+      function isInt(val, min, max) {
+        return val is int && val >= min && val <= max;
+      }
+
+      function isNumber(val, min, max) {
+        return (val is int || val is float) && val >= min && val <= max;
+      }
+
+      function isBool(val) {
+        return val is bool;
+      }
+
+      function isHttpsUrl(val) {
+        return val is string && (val == '' || val.matches('^https://.*'));
+      }
+
+      function isStringArray(arr, minItems, maxItems) {
+        return arr is list
+          && arr.size() >= minItems && arr.size() <= maxItems
+          && arr.all(x => x is string && x.length > 0 && x.length <= 50);
+      }
+
+      function isValidRatings(r) {
+        return r is map
+          && r.keys().hasAll(['story', 'characters', 'cinematography', 'emotion', 'rewatchability'])
+          && r.story is number && r.story >= 0 && r.story <= 10
+          && r.characters is number && r.characters >= 0 && r.characters <= 10
+          && r.cinematography is number && r.cinematography >= 0 && r.cinematography <= 10
+          && r.emotion is number && r.emotion >= 0 && r.emotion <= 10
+          && r.rewatchability is number && r.rewatchability >= 0 && r.rewatchability <= 10;
+      }
     }
   }
 }
