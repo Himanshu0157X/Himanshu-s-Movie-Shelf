@@ -30,6 +30,7 @@ const sanitizeMovie = (raw) => {
       : { story: rating, characters: rating, cinematography: rating, emotion: rating, rewatchability: rating },
     favorite: Boolean(raw.favorite),
     featured: Boolean(raw.featured),
+    draft: Boolean(raw.draft),
     addedAt: str(raw.addedAt, ''),
   };
 };

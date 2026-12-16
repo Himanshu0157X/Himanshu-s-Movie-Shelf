@@ -4,4 +4,5 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import './index.css';
 import { MovieShelfProvider } from './context/MovieShelfContext';
-createRoot(document.getElementById('root')).render(<StrictMode><BrowserRouter><MovieShelfProvider><App /></MovieShelfProvider></BrowserRouter></StrictMode>);
+import { ThemeProvider } from './context/ThemeContext';
+createRoot(document.getElementById('root')).render(<StrictMode><BrowserRouter><ThemeProvider><MovieShelfProvider><App /></MovieShelfProvider></ThemeProvider></BrowserRouter></StrictMode>);

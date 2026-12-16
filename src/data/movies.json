@@ -1,9 +1,20 @@
 {
-  "updatedAt": "2026-12-13T15:42:01.164Z",
-  "count": 1,
+  "updatedAt": "2026-12-16T09:42:46.931Z",
+  "count": 2,
   "movies": [
     {
       "id": "SeiI03wpOcAleqDP2Nw1",
+      "director": "\tChristopher Nolan",
+      "ratings": {
+        "emotion": 8.7,
+        "story": 8.7,
+        "cinematography": 8.7,
+        "characters": 8.7,
+        "rewatchability": 8.7
+      },
+      "title": "Interstellar",
+      "addedAt": "2026-12-13",
+      "backdrop": "https://image.tmdb.org/t/p/original/xJHokMbljvjADYdit5fK5VQsXEG.jpg",
       "tags": [
         "Space Exploration",
         "Time Dilation",
@@ -15,39 +26,15 @@
         "Relativity",
         "Space-Time"
       ],
-      "backdrop": "https://image.tmdb.org/t/p/original/xJHokMbljvjADYdit5fK5VQsXEG.jpg",
-      "genres": [
-        "Science Fiction",
-        "Adventure",
-        "Drama",
-        "Mystery"
-      ],
-      "title": "Interstellar",
-      "whoShouldWatch": [
-        "Sci-Fi Lovers",
-        "Space Enthusiasts",
-        "Philosophy Lovers",
-        "Christopher Nolan Fans",
-        "Deep Thinkers",
-        "Astronomy Enthusiasts"
-      ],
+      "year": 2014,
+      "rating": 8.7,
+      "trailerUrl": "https://www.youtube.com/watch?v=zSWdZVtXT7E",
       "tagline": "",
       "runtime": 169,
-      "addedAt": "2026-12-13",
-      "trailerUrl": "https://www.youtube.com/watch?v=zSWdZVtXT7E",
-      "ratings": {
-        "story": 8.7,
-        "rewatchability": 8.7,
-        "emotion": 8.7,
-        "cinematography": 8.7,
-        "characters": 8.7
-      },
-      "whyIRecommend": "I recommend Interstellar because it beautifully connects the complexity of science with the simplicity of human emotions. It makes you think about the universe while reminding you how precious our time with loved ones really is. The combination of mind-bending concepts, unforgettable cinematography, and an emotionally powerful story makes it one of the most extraordinary cinematic experiences ever created. It's a film you don't just watch; you experience it.",
-      "director": "\tChristopher Nolan",
-      "featured": true,
       "favorite": true,
-      "year": 2014,
+      "featured": true,
       "poster": "https://image.tmdb.org/t/p/original/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
+      "whyIRecommend": "I recommend Interstellar because it beautifully connects the complexity of science with the simplicity of human emotions. It makes you think about the universe while reminding you how precious our time with loved ones really is. The combination of mind-bending concepts, unforgettable cinematography, and an emotionally powerful story makes it one of the most extraordinary cinematic experiences ever created. It's a film you don't just watch; you experience it.",
       "moods": [
         "Thought-provoking",
         "Emotional",
@@ -56,8 +43,86 @@
         "Epic",
         "Melancholic"
       ],
-      "myTake": "Interstellar is not just a movie about travelling through space; it's an emotional journey that makes you question time, love, existence, and humanity's place in the universe. Its breathtaking visuals, scientific concepts, Hans Zimmer's extraordinary soundtrack, and deeply moving storytelling create an experience that stays with you long after the credits roll. Every rewatch reveals something new, and some moments make you feel incredibly small in the vastness of the cosmos.",
-      "rating": 8.7
+      "whoShouldWatch": [
+        "Sci-Fi Lovers",
+        "Space Enthusiasts",
+        "Philosophy Lovers",
+        "Christopher Nolan Fans",
+        "Deep Thinkers",
+        "Astronomy Enthusiasts"
+      ],
+      "genres": [
+        "Science Fiction",
+        "Adventure",
+        "Drama",
+        "Mystery"
+      ],
+      "myTake": "Interstellar is not just a movie about travelling through space; it's an emotional journey that makes you question time, love, existence, and humanity's place in the universe. Its breathtaking visuals, scientific concepts, Hans Zimmer's extraordinary soundtrack, and deeply moving storytelling create an experience that stays with you long after the credits roll. Every rewatch reveals something new, and some moments make you feel incredibly small in the vastness of the cosmos."
+    },
+    {
+      "id": "VYlACSrIJ80Dvp0pW63q",
+      "ratings": {
+        "rewatchability": 8,
+        "emotion": 8,
+        "cinematography": 8.5,
+        "characters": 8.5,
+        "story": 9
+      },
+      "poster": "https://image.tmdb.org/t/p/original/yuNs09hvpHVU1cBTCAk9zxsL2oW.jpg",
+      "characters": "8.5",
+      "addedAt": "2026-12-14",
+      "myTake": "Memento is a brilliant psychological thriller that completely changes the way you experience a story. Christopher Nolan uses a fascinating nonlinear narrative, outstanding performances, and a mysterious atmosphere to create a film that constantly challenges your understanding of reality and memory. Guy Pearce delivers an incredible performance, while the clever screenplay makes every scene feel important. It's the kind of movie that makes you rethink everything you have watched, even after it ends.",
+      "genres": [
+        "Psychological Thriller",
+        "Mystery",
+        "Crime",
+        "Drama",
+        "Neo-Noir"
+      ],
+      "favorite": true,
+      "featured": false,
+      "whoShouldWatch": [
+        "Christopher Nolan Fans",
+        "Psychological Thriller Lovers",
+        "Mystery Enthusiasts",
+        "Mind-Bending Movie Fans",
+        "Crime Drama Lovers",
+        "People Who Enjoy Complex Storytelling"
+      ],
+      "title": "\tMemento",
+      "trailerUrl": "https://www.youtube.com/watch?v=lTV-UJqqRRY",
+      "whyIRecommend": "I recommend Memento because it is one of the smartest psychological thrillers ever made. What makes it special is how it puts you inside a confusing world where memories cannot always be trusted and every detail matters. Christopher Nolan's storytelling is exceptionally creative, and the film rewards viewers who pay attention. If you enjoy movies that challenge your intelligence, keep you guessing, and leave you thinking long after the credits roll, Memento is an absolute must-watch.",
+      "emotion": "8",
+      "story": "9",
+      "runtime": 113,
+      "tagline": "",
+      "tags": [
+        "Christopher Nolan",
+        "Memory Loss",
+        "Nonlinear Storytelling",
+        "Psychological Mystery",
+        "Revenge",
+        "Identity",
+        "Deception",
+        "Plot Twists",
+        "Neo-Noir",
+        "Mind Games"
+      ],
+      "year": 2000,
+      "moods": [
+        "Mind-Bending",
+        "Dark",
+        "Suspenseful",
+        "Mysterious",
+        "Intense",
+        "Unpredictable",
+        "Thought-Provoking"
+      ],
+      "director": "Christopher Nolan",
+      "cinematography": "8.5",
+      "rating": 8.4,
+      "rewatchability": "8",
+      "backdrop": "https://image.tmdb.org/t/p/original/q2CtXYjp9IlnfBcPktNkBPsuAEO.jpg"
     }
   ]
 }

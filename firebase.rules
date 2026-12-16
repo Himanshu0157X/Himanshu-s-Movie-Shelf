@@ -17,7 +17,7 @@ service cloud.firestore {
           'title', 'year', 'director', 'runtime', 'rating',
           'poster', 'backdrop', 'trailerUrl',
           'genres', 'moods', 'tags', 'whoShouldWatch',
-          'ratings', 'favorite', 'featured', 'addedAt'
+          'ratings', 'favorite', 'featured', 'draft', 'addedAt'
         ])
         && isString(data.title, 1, 200)
         && isInt(data.year, 1888, 2100)
@@ -34,6 +34,7 @@ service cloud.firestore {
         && isValidRatings(data.ratings)
         && isBool(data.favorite)
         && isBool(data.featured)
+        && isBool(data.draft)
         && isString(data.addedAt, 10, 10); // YYYY-MM-DD
       }
 

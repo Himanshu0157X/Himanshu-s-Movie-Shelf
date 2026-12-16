@@ -2,6 +2,7 @@ import { Suspense, lazy } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar'; import Footer from './components/Footer';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import useKeyboardShortcuts from './hooks/useKeyboardShortcuts';
 
 const Home = lazy(() => import('./pages/Home'));
 const Movies = lazy(() => import('./pages/Movies'));
@@ -14,6 +15,7 @@ const Login = lazy(() => import('./pages/Login'));
 const Loading = () => <div className="empty page"><h2>Loading…</h2></div>;
 
 export default function App(){
+  useKeyboardShortcuts();
   return (
     <ErrorBoundary>
       <Navbar/>
