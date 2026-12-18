@@ -1,4 +1,4 @@
-import { useEffect,useState,useCallback } from 'react'; import { addDoc,collection,deleteDoc,doc,getDocs,query,setDoc,where,writeBatch } from 'firebase/firestore'; import { onAuthStateChanged,signInWithPopup,signOut } from 'firebase/auth'; import { Check,Download,LogIn,LogOut,Pencil,Plus,Trash2,Upload,X,AlertCircle,AlertTriangle,Loader2 } from 'lucide-react'; import { auth,db,firebaseEnabled,googleProvider,isAdmin } from '../firebase'; import { useMovieShelf } from '../context/MovieShelfContext';
+import { useState } from 'react'; import { addDoc,collection,deleteDoc,doc,setDoc,writeBatch } from 'firebase/firestore'; import { signInWithPopup,signOut } from 'firebase/auth'; import { Check,Download,LogIn,LogOut,Pencil,Plus,Trash2,Upload,X,Loader2 } from 'lucide-react'; import { auth,db,firebaseEnabled,googleProvider,isAdmin } from '../firebase'; import { useMovieShelf } from '../context/MovieShelfContext'; import { useAuth } from '../context/AuthContext';
 
 const blank={title:'',year:new Date().getFullYear(),director:'',runtime:'',genres:'Drama',moods:'Emotional',rating:'8',story:'',characters:'',cinematography:'',emotion:'',rewatchability:'',poster:'',backdrop:'',tagline:'',myTake:'',whyIRecommend:'',whoShouldWatch:'Movie lovers',tags:'',trailerUrl:'',favorite:false,featured:false,draft:true};
 const fields=[['title','Movie title','text'],['year','Release year','number'],['director','Director','text'],['runtime','Runtime (minutes)','number'],['rating','Your rating (0–10)','number'],['poster','Poster image URL','url'],['backdrop','Backdrop image URL','url'],['trailerUrl','Official trailer URL','url'],['genres','Genres','text'],['moods','Moods','text'],['tags','Tags','text'],['whoShouldWatch','Who should watch this?','text']];
@@ -8,11 +8,13 @@ const exampleRow={title:'Interstellar',year:'2014',director:'Christopher Nolan',
 const toMovie=v=>({...v,year:Number(v.year),runtime:Number(v.runtime),rating:Number(v.rating),genres:v.genres.split(',').map(x=>x.trim()).filter(Boolean),moods:v.moods.split(',').map(x=>x.trim()).filter(Boolean),tags:v.tags.split(',').map(x=>x.trim()).filter(Boolean),whoShouldWatch:v.whoShouldWatch.split(',').map(x=>x.trim()).filter(Boolean),ratings:{story:Number(v.story),characters:Number(v.characters),cinematography:Number(v.cinematography),emotion:Number(v.emotion),rewatchability:Number(v.rewatchability)},addedAt:new Date().toISOString().slice(0,10),draft:v.draft===true||v.draft==='true'});
 
 function parseCSV(text){
+  if(text.startsWith('\uFEFF')) text=text.slice(1);
+  const delimiter = text.includes(';') && !text.includes(',') ? ';' : ',';
   const rows=[];let cur='';let inQuotes=false;let row=[];
   for(let i=0;i<text.length;i++){
     const ch=text[i];
     if(ch==='"'){if(inQuotes&&text[i+1]==='"'){cur+='"';i++;}else{inQuotes=!inQuotes;}}
-    else if(ch===','&&!inQuotes){row.push(cur.trim());cur='';}
+    else if(ch===delimiter&&!inQuotes){row.push(cur.trim());cur='';}
     else if((ch==='\n'||ch==='\r')&&!inQuotes){
       if(cur||row.length){row.push(cur.trim());if(row.some(c=>c))rows.push(row);}
       row=[];cur='';
@@ -20,31 +22,31 @@ function parseCSV(text){
     }else{cur+=ch;}
   }
   if(cur||row.length){row.push(cur.trim());if(row.some(c=>c))rows.push(row);}
-  if(rows.length===0)return [];
+  if(rows.length===0)return {headers:[],rows:[]};
   const headers=rows[0].map(h=>h.toLowerCase().trim());
-  return rows.slice(1).filter(r=>r.some(c=>c)).map(r=>{
+  return {headers,rows:rows.slice(1).filter(r=>r.some(c=>c)).map(r=>{
     const obj={};headers.forEach((h,i)=>{obj[h]=r[i]??'';});
     return obj;
-  });
+  })};
 }
+
+const requiredFields=['title','genres','poster','mytake','whyrecommend'];
+const optionalFields=['year','director','runtime','rating','genres','moods','tags','whoshouldwatch','poster','backdrop','trailerurl','tagline','mytake','whyrecommend','story','characters','cinematography','emotion','rewatchability','favorite','featured','draft'];
 
 function validateRow(row,movies){
   const errors=[];
-  if(!row.title?.trim())errors.push('Title required');
-  if(!row.genres?.trim())errors.push('Genres required');
-  if(!row.poster?.trim())errors.push('Poster URL required');
-  if(!row.myTake?.trim())errors.push('My take required');
-  if(!row.whyIRecommend?.trim())errors.push('Why I recommend it required');
-  const rating=Number(row.rating);if(!Number.isFinite(rating)||rating<0||rating>10)errors.push('Rating 0–10');
-  const year=Number(row.year);if(!Number.isFinite(year)||year<1888||year>2100)errors.push('Year 1888–2100');
-  const runtime=row.runtime?Number(row.runtime):null;if(runtime!==null&&(!Number.isFinite(runtime)||runtime<=0))errors.push('Runtime >0');
-  const isHttps=url=>!url||/^https:\/\//i.test(url);
-  if(row.poster&&!isHttps(row.poster))errors.push('Poster must be HTTPS');
-  if(row.backdrop&&!isHttps(row.backdrop))errors.push('Backdrop must be HTTPS');
-  if(row.trailerUrl&&!isHttps(row.trailerUrl))errors.push('Trailer must be HTTPS');
-  scoreFields.forEach(([key,label])=>{const val=Number(row[key]);if(!row[key]?.trim())errors.push(`${label} required`);else if(!Number.isFinite(val)||val<0||val>10)errors.push(`${label} 0–10`);});
-  const dup=movies.find(m=>m.title.toLowerCase()===row.title.toLowerCase()&&String(m.year)===String(row.year));
-  return {errors,dup:dup?dup.id:null};
+  const missing=[];
+  requiredFields.forEach(f=>{if(!row[f]?.trim())missing.push(f);});
+  if(missing.length)errors.push(`Missing required: ${missing.join(', ')}`);
+  if(row.poster?.trim() && !/^https:\/\//i.test(row.poster))errors.push('Poster must be HTTPS');
+  if(row.backdrop?.trim() && !/^https:\/\//i.test(row.backdrop))errors.push('Backdrop must be HTTPS');
+  if(row.trailerurl?.trim() && !/^https:\/\//i.test(row.trailerurl))errors.push('Trailer must be HTTPS');
+  const rating=Number(row.rating);if(row.rating?.trim() && (!Number.isFinite(rating)||rating<0||rating>10))errors.push('Rating 0–10');
+  const year=Number(row.year);if(row.year?.trim() && (!Number.isFinite(year)||year<1888||year>2100))errors.push('Year 1888–2100');
+  const runtime=row.runtime?Number(row.runtime):null;if(row.runtime?.trim() && (runtime===null||!Number.isFinite(runtime)||runtime<=0))errors.push('Runtime >0');
+  scoreFields.forEach(([key,label])=>{const val=Number(row[key]);if(row[key]?.trim() && (!Number.isFinite(val)||val<0||val>10))errors.push(`${label} 0–10`);});
+  const dup=movies.find(m=>m.title.toLowerCase()===row.title?.toLowerCase()&&String(m.year)===String(row.year));
+  return {errors,missing,dup:dup?dup.id:null,found:Object.keys(row).filter(k=>row[k]?.trim())};
 }
 
 function normalizeRow(row){
@@ -56,7 +58,7 @@ function normalizeRow(row){
 
 export default function Admin(){
   const {movies}=useMovieShelf();
-  const [user,setUser]=useState(null);
+  const {user}=useAuth();
   const [form,setForm]=useState(blank);
   const [editing,setEditing]=useState(null);
   const [message,setMessage]=useState('');
@@ -65,7 +67,6 @@ export default function Admin(){
   const [importRows,setImportRows]=useState([]);
   const [importStatus,setImportStatus]=useState('idle');
   const [importProgress,setImportProgress]=useState({done:0,total:0,added:0,updated:0,skipped:0,errors:[]});
-  useEffect(()=>firebaseEnabled?onAuthStateChanged(auth,setUser):undefined,[]);
   const update=(key,value)=>setForm(v=>({...v,[key]:value}));
   const exportData=()=>{if(!movies.length)return;const blob=new Blob([JSON.stringify(movies,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`movies-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);setMessage(`Exported ${movies.length} movie${movies.length===1?'':'s'} as JSON.`);};
   if(!firebaseEnabled)return <Notice title="Connect Firebase first" text="Add your project values to a local .env file using .env.example, then restart the app."/>;
@@ -80,7 +81,7 @@ export default function Admin(){
 
   const downloadTemplate=()=>{const header=csvHeaders.join(',');const row=csvHeaders.map(h=>{const v=exampleRow[h]??'';return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v;}).join(',');const blob=new Blob([header+'\n'+row],{type:'text/csv'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='movie-import-template.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);};
 
-  const handleFile=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const parsed=parseCSV(reader.result);const validated=parsed.map((r,i)=>{const norm=normalizeRow(r);const {errors,dup}=validateRow(norm,movies);return {index:i,original:r,normalized:norm,errors,dup,status:errors.length?'error':dup?'duplicate':'valid',action:dup?'skip':'import'};});setImportRows(validated);setImportOpen(true);}catch(e){setMessage(`Failed to parse CSV: ${e.message}`);}};reader.readAsText(file);e.target.value='';};
+  const handleFile=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const {headers,rows}=parseCSV(reader.result);const missingRequired=requiredFields.filter(f=>!headers.includes(f.toLowerCase()));const extraHeaders=headers.filter(h=>!optionalFields.includes(h.toLowerCase()) && !requiredFields.includes(h.toLowerCase()));const validated=rows.map((r,i)=>{const norm=normalizeRow(r);const {errors,missing,dup,found}=validateRow(norm,movies);return {index:i,original:r,normalized:norm,errors,missing,dup,found,status:errors.length?'error':dup?'duplicate':'valid',action:dup?'skip':'import'};});setImportRows(validated);setImportOpen(true);if(missingRequired.length)setMessage(`CSV missing required columns: ${missingRequired.join(', ')}`);if(extraHeaders.length)setMessage((prev=>prev+'\nExtra columns (ignored): '+extraHeaders.join(', ')));}catch(e){setMessage(`Failed to parse CSV: ${e.message}`);}};reader.readAsText(file);e.target.value='';};
 
   const setRowAction=(idx,action)=>setImportRows(r=>r.map((row,i)=>i===idx?{...row,action}:row));
   const toggleAllAction=(action)=>setImportRows(r=>r.map(row=>row.errors.length?row:{...row,action}));
@@ -129,6 +130,22 @@ export default function Admin(){
               <button className="text-button" onClick={()=>toggleAllAction('import')}>Import All Valid</button>
               <button className="text-button" onClick={()=>toggleAllAction('skip')}>Skip All</button>
             </div>
+            {importRows.length>0 && (()=>{
+              const first=importRows[0];
+              const allHeaders=new Set(importRows.flatMap(r=>r.found||[]));
+              const missingReq=requiredFields.filter(f=>!allHeaders.has(f));
+              const extraCols=[...allHeaders].filter(h=>!optionalFields.includes(h) && !requiredFields.includes(h));
+              return (
+                <div style={{marginBottom:12,padding:12,background:'var(--bg-card)',border:'1px solid var(--border)',borderRadius:4,fontSize:12}}>
+                  <strong>Column analysis:</strong>
+                  <div style={{display:'flex',gap:24,flexWrap:'wrap',marginTop:8}}>
+                    <div><strong>Found ({allHeaders.size}):</strong> {[...allHeaders].sort().join(', ')}</div>
+                    {missingReq.length && <div style={{color:'var(--error)'}}><strong>Missing required:</strong> {missingReq.join(', ')}</div>}
+                    {extraCols.length && <div style={{color:'var(--fg-muted)'}}><strong>Extra (ignored):</strong> {extraCols.join(', ')}</div>}
+                  </div>
+                </div>
+              );
+            })()}
             <div style={{maxHeight:500,overflow:'auto',border:'1px solid var(--border)',borderRadius:4}}>
               <table style={{width:'100%',borderCollapse:'collapse',fontSize:12}}>
                 <thead>

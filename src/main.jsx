@@ -5,4 +5,18 @@ import App from './App';
 import './index.css';
 import { MovieShelfProvider } from './context/MovieShelfContext';
 import { ThemeProvider } from './context/ThemeContext';
-createRoot(document.getElementById('root')).render(<StrictMode><BrowserRouter><ThemeProvider><MovieShelfProvider><App /></MovieShelfProvider></ThemeProvider></BrowserRouter></StrictMode>);
+import { AuthProvider } from './context/AuthContext';
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <BrowserRouter>
+      <ThemeProvider>
+        <AuthProvider>
+          <MovieShelfProvider>
+            <App />
+          </MovieShelfProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </BrowserRouter>
+  </StrictMode>
+);

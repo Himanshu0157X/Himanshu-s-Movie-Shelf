@@ -1,8 +1,10 @@
 import { Suspense, lazy } from 'react';
-import { Routes, Route } from 'react-router-dom';
-import Navbar from './components/Navbar'; import Footer from './components/Footer';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import useKeyboardShortcuts from './hooks/useKeyboardShortcuts';
+import { useAuth } from './context/AuthContext';
 
 const Home = lazy(() => import('./pages/Home'));
 const Movies = lazy(() => import('./pages/Movies'));
@@ -14,25 +16,59 @@ const Login = lazy(() => import('./pages/Login'));
 
 const Loading = () => <div className="empty page"><h2>Loading…</h2></div>;
 
-export default function App(){
+function AuthLoading() {
+  return (
+    <div className="page auth-loading" aria-live="polite">
+      <p className="eyebrow">PLEASE WAIT</p>
+      <h2>Checking your sign-in…</h2>
+    </div>
+  );
+}
+
+function RequireAuth({ children }) {
+  const { user, authLoading } = useAuth();
+  const location = useLocation();
+  if (authLoading) return <AuthLoading />;
+  if (!user) return <Navigate to="/login" replace state={{ from: location }} />;
+  return children;
+}
+
+function PublicOnly({ children }) {
+  const { user, authLoading } = useAuth();
+  const location = useLocation();
+  if (authLoading) return <AuthLoading />;
+  if (user) {
+    const from = location.state?.from;
+    const destination = from?.pathname ? `${from.pathname}${from.search || ''}${from.hash || ''}` : '/';
+    return <Navigate to={destination} replace />;
+  }
+  return children;
+}
+
+export default function App() {
   useKeyboardShortcuts();
+  const { user, authLoading } = useAuth();
+  const location = useLocation();
+  const isLoginPage = location.pathname === '/login';
+
   return (
     <ErrorBoundary>
-      <Navbar/>
+      {!isLoginPage && <Navbar />}
       <main>
-        <Suspense fallback={<Loading/>}>
+        <Suspense fallback={<Loading />}>
           <Routes>
-            <Route path="/" element={<Home/>}/>
-            <Route path="/movies" element={<Movies/>}/>
-            <Route path="/movies/:id" element={<MovieDetails/>}/>
-            <Route path="/favorites" element={<Favorites/>}/>
-            <Route path="/about" element={<About/>}/>
-            <Route path="/login" element={<Login/>}/>
-            <Route path="/admin" element={<Admin/>}/>
+            <Route path="/login" element={<PublicOnly><Login /></PublicOnly>} />
+            <Route path="/" element={<RequireAuth><Home /></RequireAuth>} />
+            <Route path="/movies" element={<RequireAuth><Movies /></RequireAuth>} />
+            <Route path="/movies/:id" element={<RequireAuth><MovieDetails /></RequireAuth>} />
+            <Route path="/favorites" element={<RequireAuth><Favorites /></RequireAuth>} />
+            <Route path="/about" element={<RequireAuth><About /></RequireAuth>} />
+            <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
+            <Route path="*" element={authLoading ? <AuthLoading /> : <Navigate to={user ? '/' : '/login'} replace />} />
           </Routes>
         </Suspense>
       </main>
-      <Footer/>
+      {!isLoginPage && <Footer />}
     </ErrorBoundary>
   );
 }
