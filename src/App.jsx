@@ -13,6 +13,8 @@ const Favorites = lazy(() => import('./pages/Favorites'));
 const About = lazy(() => import('./pages/About'));
 const Admin = lazy(() => import('./pages/Admin'));
 const Login = lazy(() => import('./pages/Login'));
+const SignIn = lazy(() => import('./pages/SignIn'));
+const Register = lazy(() => import('./pages/Register'));
 
 const Loading = () => <div className="empty page"><h2>Loading…</h2></div>;
 
@@ -49,15 +51,17 @@ export default function App() {
   useKeyboardShortcuts();
   const { user, authLoading } = useAuth();
   const location = useLocation();
-  const isLoginPage = location.pathname === '/login';
+  const isAuthPage = ['/login', '/signin', '/register'].includes(location.pathname);
 
   return (
     <ErrorBoundary>
-      {!isLoginPage && <Navbar />}
+      {!isAuthPage && <Navbar />}
       <main>
         <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/login" element={<PublicOnly><Login /></PublicOnly>} />
+            <Route path="/signin" element={<PublicOnly><SignIn /></PublicOnly>} />
+            <Route path="/register" element={<PublicOnly><Register /></PublicOnly>} />
             <Route path="/" element={<RequireAuth><Home /></RequireAuth>} />
             <Route path="/movies" element={<RequireAuth><Movies /></RequireAuth>} />
             <Route path="/movies/:id" element={<RequireAuth><MovieDetails /></RequireAuth>} />
@@ -68,7 +72,7 @@ export default function App() {
           </Routes>
         </Suspense>
       </main>
-      {!isLoginPage && <Footer />}
+      {!isAuthPage && <Footer />}
     </ErrorBoundary>
   );
 }

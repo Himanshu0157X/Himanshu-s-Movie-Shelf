@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { signInWithPopup } from 'firebase/auth';
-import { ArrowRight, Clapperboard, Sparkles } from 'lucide-react';
+import { ArrowRight, Clapperboard } from 'lucide-react';
 import { auth, firebaseEnabled, googleProvider } from '../firebase';
 import { movies } from '../data/movies';
 
@@ -16,7 +16,7 @@ export default function Login() {
     return from?.pathname ? `${from.pathname}${from.search || ''}${from.hash || ''}` : '/';
   };
 
-  const login = async () => {
+  const loginWithGoogle = async () => {
     if (!firebaseEnabled) {
       setError('Firebase has not been configured yet.');
       return;
@@ -42,16 +42,23 @@ export default function Login() {
   return (
     <div className="login-page">
       <section className="login-copy">
-        <p className="eyebrow"><Sparkles size={13} /> WELCOME TO THE SHELF</p>
+        <p className="eyebrow">WELCOME TO THE SHELF</p>
         <h1>One more<br /><em>great story</em><br />awaits.</h1>
         <p className="login-intro">Sign in to keep up with the latest recommendations. The shelf is read-only for visitors; publishing is reserved for its curator.</p>
-        <button className="google-button" onClick={login} disabled={busy}>
+
+        <button className="google-button" onClick={loginWithGoogle} disabled={busy}>
           <span className="google-g">G</span>
           {busy ? 'Opening Google…' : 'Continue with Google'}
           <ArrowRight size={17} />
         </button>
+
+        <div className="auth-actions">
+          <Link className="auth-primary-action" to="/signin" state={location.state}>Sign in</Link>
+          <Link className="auth-secondary-action" to="/register" state={location.state}>Register</Link>
+        </div>
+
         {error && <p className="login-error">{error}</p>}
-        <p className="login-note"><Clapperboard size={15} /> No account details are stored by this website.</p>
+        <p className="login-note"><Clapperboard size={15} /> Your account is used only for sign-in and access to this shelf.</p>
       </section>
       <section className="login-art" aria-label="A selection of featured films">
         {movies.slice(0, 4).map((movie, i) => (
